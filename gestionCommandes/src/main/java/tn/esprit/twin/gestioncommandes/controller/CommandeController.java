@@ -61,4 +61,10 @@ public class CommandeController {
     public ResponseEntity<List<Commande>> getHistoriqueCommandes() {
         return ResponseEntity.ok(commandeService.getHistoriqueCommandes());
     }
+
+    // Tester la communication avec le microservice Reservation de votre camarade
+    @GetMapping("/test-reservation/{numeroTable}")
+    public ResponseEntity<String> testReservation(@PathVariable("numeroTable") int numeroTable) {
+        return ResponseEntity.ok(commandeService.testerReservation(numeroTable));
+    }
 }

@@ -6,14 +6,27 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
+import tn.esprit.twin.gestioncommandes.feign.ReservationClient;
 
 @Service
 public class CommandeService {
 
     private final CommandeRepository commandeRepository;
+    private final ReservationClient reservationClient;
 
-    public CommandeService(CommandeRepository commandeRepository) {
+    public CommandeService(CommandeRepository commandeRepository, ReservationClient reservationClient) {
         this.commandeRepository = commandeRepository;
+        this.reservationClient = reservationClient;
+    }
+
+    // Méthode pour tester la communication avec le microservice Reservation
+    public String testerReservation(int numeroTable) {
+        boolean disponible = reservationClient.verifierDisponibilite(numeroTable);
+        if (disponible) {
+            return "Commande créée : table disponible";
+        } else {
+            return "Commande refusée : table non disponible";
+        }
     }
 
     // Créer une nouvelle commande
