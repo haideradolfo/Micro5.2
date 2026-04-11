@@ -1,0 +1,133 @@
+version: '3.8'
+
+services:
+  # Base de données MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ""
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: microservice
+    ports:
+      - "3306:3306"
+    networks:
+      - micro-network
+
+  # Message Broker RabbitMQ
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - micro-network
+
+  # Eureka Server
+  eureka-server:
+    build: ./eureka-server
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    networks:
+      - micro-network
+
+  # Config Server
+  config-server:
+    build: ./config-server
+    container_name: config-server
+    ports:
+      - "8888:8888"
+    depends_on:
+      - eureka-server
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    networks:
+      - micro-network
+
+  # API Gateway
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "8093:8093"
+    depends_on:
+      - eureka-server
+      - config-server
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+    networks:
+      - micro-network
+
+  # Microservice Gestion Commandes
+  gestion-commandes:
+    build: ./gestionCommandes
+    container_name: gestion-commandes
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mysql
+      - rabbitmq
+      - config-server
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/microservice?createDatabaseIfNotExist=true
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+    networks:
+      - micro-network
+
+  # Microservice Reservation
+  ms-reservation:
+    build: ./MS_Reservation
+    container_name: ms-reservation
+    ports:
+      - "8083:8083"
+    depends_on:
+      - mysql
+      - rabbitmq
+      - config-server
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/reservationdb?createDatabaseIfNotExist=true
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+    networks:
+      - micro-network
+
+  # Microservice Gestion Plats
+  gestion-plats:
+    build: ./gestionPlats
+    container_name: gestion-plats
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mysql
+      - rabbitmq
+      - config-server
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+    networks:
+      - micro-network
+
+  # Microservice Gestion Client
+  gestion-client:
+    build: ./gestionClient
+    container_name: gestion-client
+    ports:
+      - "8084:8084"
+    depends_on:
+      - config-server
+      - eureka-server
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+    networks:
+      - micro-network
+
+networks:
+  micro-network:
+    driver: bridge

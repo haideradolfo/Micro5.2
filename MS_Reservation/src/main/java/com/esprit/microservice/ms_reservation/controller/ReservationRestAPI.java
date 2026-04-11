@@ -7,12 +7,27 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
 @RestController
 @RequestMapping("/reservations")
+@RefreshScope
 public class ReservationRestAPI {
+
+    @Value("${welcome.message}")
+    private String welcomeMessage;
 
     @Autowired
     private ReservationService reservationService;
+
+    @GetMapping("/welcome")
+    public String welcome() {
+        return welcomeMessage;
+    }
 
     @GetMapping
     public List<Reservation> getAllReservations() {

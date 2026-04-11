@@ -7,16 +7,47 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 import tn.esprit.twin.gestioncommandes.feign.ReservationClient;
+import tn.esprit.twin.gestioncommandes.feign.PlatClient;
+import tn.esprit.twin.gestioncommandes.feign.ClientClient;
+import tn.esprit.twin.gestioncommandes.dto.PlatDTO;
+import tn.esprit.twin.gestioncommandes.dto.ClientDTO;
 
 @Service
 public class CommandeService {
 
     private final CommandeRepository commandeRepository;
     private final ReservationClient reservationClient;
+    private final PlatClient platClient;
+    private final ClientClient clientClient;
 
-    public CommandeService(CommandeRepository commandeRepository, ReservationClient reservationClient) {
+    public CommandeService(CommandeRepository commandeRepository, 
+                          ReservationClient reservationClient, 
+                          PlatClient platClient,
+                          ClientClient clientClient) {
         this.commandeRepository = commandeRepository;
         this.reservationClient = reservationClient;
+        this.platClient = platClient;
+        this.clientClient = clientClient;
+    }
+
+    // Méthode pour vérifier un client via Feign
+    public String testerClient(Long idClient) {
+        try {
+            ClientDTO client = clientClient.getClientById(idClient);
+            return "Client trouvé : " + client.getNom() + " (Email: " + client.getEmail() + ")";
+        } catch (Exception e) {
+            return "Client non trouvé dans la gestion des clients";
+        }
+    }
+
+    // Méthode pour vérifier un plat via Feign
+    public String testerPlat(Long idPlat) {
+        try {
+            PlatDTO plat = platClient.getPlatById(idPlat);
+            return "Plat trouvé : " + plat.getNom() + " à " + plat.getPrix() + " DT";
+        } catch (Exception e) {
+            return "Plat non trouvé dans la gestion des plats";
+        }
     }
 
     // Méthode pour tester la communication avec le microservice Reservation

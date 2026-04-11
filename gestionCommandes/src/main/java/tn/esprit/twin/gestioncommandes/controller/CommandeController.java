@@ -3,6 +3,8 @@ package tn.esprit.twin.gestioncommandes.controller;
 import tn.esprit.twin.gestioncommandes.entities.Commande;
 import tn.esprit.twin.gestioncommandes.service.CommandeService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,12 +13,21 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/commandes")
 @CrossOrigin(origins = "*")
+@RefreshScope
 public class CommandeController {
 
     private final CommandeService commandeService;
 
+    @Value("${welcome.message}")
+    private String welcomeMessage;
+
     public CommandeController(CommandeService commandeService) {
         this.commandeService = commandeService;
+    }
+
+    @GetMapping("/welcome")
+    public ResponseEntity<String> welcome() {
+        return ResponseEntity.ok(welcomeMessage);
     }
 
     // Créer une nouvelle commande
@@ -66,5 +77,17 @@ public class CommandeController {
     @GetMapping("/test-reservation/{numeroTable}")
     public ResponseEntity<String> testReservation(@PathVariable("numeroTable") int numeroTable) {
         return ResponseEntity.ok(commandeService.testerReservation(numeroTable));
+    }
+
+    // Tester la communication avec le nouveau microservice GestionPlats via Feign
+    @GetMapping("/test-plat/{idPlat}")
+    public ResponseEntity<String> testPlat(@PathVariable("idPlat") Long idPlat) {
+        return ResponseEntity.ok(commandeService.testerPlat(idPlat));
+    }
+
+    // Tester la communication avec le microservice Client via Feign
+    @GetMapping("/test-client/{idClient}")
+    public ResponseEntity<String> testClient(@PathVariable("idClient") Long idClient) {
+        return ResponseEntity.ok(commandeService.testerClient(idClient));
     }
 }
