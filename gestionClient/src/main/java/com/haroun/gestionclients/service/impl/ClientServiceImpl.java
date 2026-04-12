@@ -5,6 +5,7 @@ import com.haroun.gestionclients.entity.Client;
 import com.haroun.gestionclients.exception.ClientNotFoundException;
 import com.haroun.gestionclients.repository.ClientRepository;
 import com.haroun.gestionclients.service.ClientService;
+import com.haroun.gestionclients.producer.ClientProducer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +17,7 @@ import java.util.stream.Collectors;
 public class ClientServiceImpl implements ClientService {
 
     private final ClientRepository clientRepository;
+    private final ClientProducer clientProducer;
 
     @Override
     public List<ClientDTO> getAllClients() {
@@ -36,6 +38,7 @@ public class ClientServiceImpl implements ClientService {
     public ClientDTO createClient(ClientDTO clientDTO) {
         Client client = toEntity(clientDTO);
         Client saved = clientRepository.save(client);
+        clientProducer.sendClientMessage("Nouveau client ajouté: " + saved.getNom());
         return toDTO(saved);
     }
 

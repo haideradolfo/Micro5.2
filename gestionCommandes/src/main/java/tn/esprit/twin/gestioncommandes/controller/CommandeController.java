@@ -10,6 +10,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
+import tn.esprit.twin.gestioncommandes.feign.PersonnelClient;
+import tn.esprit.twin.gestioncommandes.dto.PersonnelDTO;
+
 @RestController
 @RequestMapping("/api/commandes")
 @CrossOrigin(origins = "*")
@@ -17,12 +20,25 @@ import java.util.List;
 public class CommandeController {
 
     private final CommandeService commandeService;
+    private final PersonnelClient personnelClient;
 
     @Value("${welcome.message}")
     private String welcomeMessage;
 
-    public CommandeController(CommandeService commandeService) {
+    public CommandeController(CommandeService commandeService, PersonnelClient personnelClient) {
         this.commandeService = commandeService;
+        this.personnelClient = personnelClient;
+    }
+
+    // Tester la communication avec le microservice NestJS Personnel
+    @GetMapping("/test-personnel")
+    public String testPersonnel() {
+        try {
+            List<PersonnelDTO> personnel = personnelClient.getAllPersonnel();
+            return "Java a réussi à contacter le service NestJS ! Nombre d'employés : " + personnel.size();
+        } catch (Exception e) {
+            return "Détail de l'erreur : " + e.getMessage();
+        }
     }
 
     @GetMapping("/welcome")

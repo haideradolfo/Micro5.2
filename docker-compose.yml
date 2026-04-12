@@ -128,6 +128,30 @@ services:
     networks:
       - micro-network
 
+  # Base de données MongoDB
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    networks:
+      - micro-network
+
+  # Microservice Gestion Personnel (NestJS)
+  gestion-personnel:
+    build: ./gestionPersonnel
+    container_name: gestion-personnel
+    ports:
+      - "8085:8085"
+    depends_on:
+      - mongodb
+      - eureka-server
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/gestion_personnel
+      - PORT=8085
+    networks:
+      - micro-network
+
 networks:
   micro-network:
     driver: bridge

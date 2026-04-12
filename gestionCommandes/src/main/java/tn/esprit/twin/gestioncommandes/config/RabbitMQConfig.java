@@ -12,10 +12,22 @@ import org.springframework.context.annotation.Configuration;
 public class RabbitMQConfig {
 
     public static final String RESERVATION_QUEUE = "reservationQueue";
+    public static final String PLATS_QUEUE = "plats-queue";
+    public static final String CLIENTS_QUEUE = "clients-queue";
 
     @Bean
     public Queue reservationQueue() {
         return new Queue(RESERVATION_QUEUE, true);
+    }
+
+    @Bean
+    public Queue platsQueue() {
+        return new Queue(PLATS_QUEUE, true);
+    }
+
+    @Bean
+    public Queue clientsQueue() {
+        return new Queue(CLIENTS_QUEUE, true);
     }
 
     @Bean

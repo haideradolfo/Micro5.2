@@ -13,6 +13,11 @@ import java.util.List;
 import com.haroun.gestionclients.feign.PlatClient;
 import com.haroun.gestionclients.dto.PlatDTO;
 
+import com.haroun.gestionclients.feign.ReservationClient;
+import com.haroun.gestionclients.dto.ReservationDTO;
+
+import com.haroun.gestionclients.producer.ClientProducer;
+
 @RestController
 @RequestMapping("/api/clients")
 @RequiredArgsConstructor
@@ -20,6 +25,19 @@ public class ClientController {
 
     private final ClientService clientService;
     private final PlatClient platClient;
+    private final ReservationClient reservationClient;
+    private final ClientProducer clientProducer;
+
+    // Endpoint pour tester la communication avec le microservice Reservation
+    @GetMapping("/test-reservation/{numTable}")
+    public String testReservation(@PathVariable int numTable) {
+        try {
+            boolean dispo = reservationClient.getDisponibilite(numTable);
+            return "Client a réussi à contacter Reservation : Table " + numTable + " dispo = " + dispo;
+        } catch (Exception e) {
+            return "Échec de connexion au microservice Reservation depuis Client";
+        }
+    }
 
     // Endpoint pour tester la communication avec le microservice Plats
     @GetMapping("/test-plat/{id}")
@@ -30,6 +48,13 @@ public class ClientController {
         } catch (Exception e) {
             return "Échec de connexion au microservice Plats";
         }
+    }
+
+    // Déclencher manuellement un message RabbitMQ
+    @GetMapping("/rabbit-test")
+    public String triggerRabbit() {
+        clientProducer.sendClientMessage("TEST MANUEL : Hello depuis le microservice CLIENT !");
+        return "Message envoyé à RabbitMQ ! Regardez la console de gestionCommandes.";
     }
 
     // GET /api/clients — Lister tous les clients

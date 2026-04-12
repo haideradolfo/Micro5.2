@@ -3,6 +3,7 @@ package com.esprit.microservice.gestion_des_plats.service.impl;
 import com.esprit.microservice.gestion_des_plats.entity.Plat;
 import com.esprit.microservice.gestion_des_plats.repository.PlatRepository;
 import com.esprit.microservice.gestion_des_plats.service.PlatService;
+import com.esprit.microservice.gestion_des_plats.producer.PlatProducer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +15,7 @@ import java.util.Optional;
 public class PlatServiceImpl implements PlatService {
 
     private final PlatRepository platRepository;
+    private final PlatProducer platProducer;
 
     @Override
     public List<Plat> getAllPlats() {
@@ -27,7 +29,9 @@ public class PlatServiceImpl implements PlatService {
 
     @Override
     public Plat createPlat(Plat plat) {
-        return platRepository.save(plat);
+        Plat created = platRepository.save(plat);
+        platProducer.sendPlatMessage("Nouveau plat créé: " + created.getNom());
+        return created;
     }
 
     @Override
