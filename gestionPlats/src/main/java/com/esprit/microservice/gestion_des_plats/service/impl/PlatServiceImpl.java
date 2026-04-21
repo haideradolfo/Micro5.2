@@ -11,11 +11,15 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-@RequiredArgsConstructor
 public class PlatServiceImpl implements PlatService {
 
     private final PlatRepository platRepository;
     private final PlatProducer platProducer;
+
+    public PlatServiceImpl(PlatRepository platRepository, PlatProducer platProducer) {
+        this.platRepository = platRepository;
+        this.platProducer = platProducer;
+    }
 
     @Override
     public List<Plat> getAllPlats() {

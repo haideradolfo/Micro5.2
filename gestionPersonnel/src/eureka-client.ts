@@ -1,12 +1,15 @@
 import { Eureka } from 'eureka-js-client';
 
 export const eurekaClient = (port: number) => {
+  const hostName = process.env.HOSTNAME || 'localhost';
+  const eurekaHost = process.env.EUREKA_HOST || 'localhost';
+  
   return new Eureka({
     instance: {
       app: 'gestion-personnel',
       instanceId: `gestion-personnel:${port}`,
-      hostName: 'localhost',
-      ipAddr: '127.0.0.1',
+      hostName: hostName,
+      ipAddr: hostName, // Eureka use hostname to resolve in docker
       port: {
         '$': port,
         '@enabled': true,
@@ -18,7 +21,7 @@ export const eurekaClient = (port: number) => {
       },
     },
     eureka: {
-      host: 'localhost',
+      host: eurekaHost,
       port: 8761,
       servicePath: '/eureka/apps/',
     },

@@ -13,11 +13,15 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class ClientServiceImpl implements ClientService {
 
     private final ClientRepository clientRepository;
     private final ClientProducer clientProducer;
+
+    public ClientServiceImpl(ClientRepository clientRepository, ClientProducer clientProducer) {
+        this.clientRepository = clientRepository;
+        this.clientProducer = clientProducer;
+    }
 
     @Override
     public List<ClientDTO> getAllClients() {

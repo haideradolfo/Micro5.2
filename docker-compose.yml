@@ -58,6 +58,8 @@ services:
     environment:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
       - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:9010/realms/Microservice
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://host.docker.internal:9010/realms/Microservice/protocol/openid-connect/certs
     networks:
       - micro-network
 
@@ -76,6 +78,8 @@ services:
       - SPRING_RABBITMQ_HOST=rabbitmq
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
       - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:9010/realms/Microservice
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://host.docker.internal:9010/realms/Microservice/protocol/openid-connect/certs
     networks:
       - micro-network
 
@@ -94,6 +98,8 @@ services:
       - SPRING_RABBITMQ_HOST=rabbitmq
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
       - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:9010/realms/Microservice
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://host.docker.internal:9010/realms/Microservice/protocol/openid-connect/certs
     networks:
       - micro-network
 
@@ -108,8 +114,11 @@ services:
       - rabbitmq
       - config-server
     environment:
+      - SPRING_RABBITMQ_HOST=rabbitmq
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
       - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:9010/realms/Microservice
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://host.docker.internal:9010/realms/Microservice/protocol/openid-connect/certs
     networks:
       - micro-network
 
@@ -123,8 +132,11 @@ services:
       - config-server
       - eureka-server
     environment:
+      - SPRING_RABBITMQ_HOST=rabbitmq
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
       - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:9010/realms/Microservice
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://host.docker.internal:9010/realms/Microservice/protocol/openid-connect/certs
     networks:
       - micro-network
 
@@ -149,6 +161,10 @@ services:
     environment:
       - MONGO_URI=mongodb://mongodb:27017/gestion_personnel
       - PORT=8085
+      - EUREKA_HOST=eureka-server
+      - HOSTNAME=gestion-personnel
+    extra_hosts:
+      - "localhost:host-gateway"
     networks:
       - micro-network
 

@@ -17,6 +17,8 @@ import { CreateEmployeDto } from './dto/create-employe.dto';
 import { UpdateEmployeDto } from './dto/update-employe.dto';
 import { Role } from './schemas/employe.schema';
 
+import { Public } from 'nest-keycloak-connect';
+
 @Controller('personnel')
 @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
 export class PersonnelController {
@@ -24,6 +26,7 @@ export class PersonnelController {
 
   // ─── POST /personnel ─────────────────────────────────────────────────────────
   // Ajouter un employé
+  @Public()
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async create(@Body() createEmployeDto: CreateEmployeDto) {
@@ -37,6 +40,7 @@ export class PersonnelController {
 
   // ─── GET /personnel ──────────────────────────────────────────────────────────
   // Consulter la liste du personnel
+  @Public()
   @Get()
   async findAll() {
     return this.personnelService.findAll();
@@ -116,6 +120,7 @@ export class PersonnelController {
 
   // ─── PUT /personnel/:id ───────────────────────────────────────────────────────
   // Modifier les informations d'un employé
+  @Public()
   @Put(':id')
   async update(@Param('id') id: string, @Body() updateEmployeDto: UpdateEmployeDto) {
     const employe = await this.personnelService.update(id, updateEmployeDto);

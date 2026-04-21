@@ -16,12 +16,17 @@ import com.esprit.microservice.gestion_des_plats.producer.PlatProducer;
 
 @RestController
 @RequestMapping("/api/plats")
-@RequiredArgsConstructor
 public class PlatController {
 
     private final PlatService platService;
     private final ClientClient clientClient;
     private final PlatProducer platProducer;
+
+    public PlatController(PlatService platService, ClientClient clientClient, PlatProducer platProducer) {
+        this.platService = platService;
+        this.clientClient = clientClient;
+        this.platProducer = platProducer;
+    }
 
     // Endpoint pour tester la communication avec le microservice Client
     @GetMapping("/test-client/{id}")

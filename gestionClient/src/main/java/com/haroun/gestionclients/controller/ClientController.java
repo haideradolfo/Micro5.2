@@ -20,13 +20,20 @@ import com.haroun.gestionclients.producer.ClientProducer;
 
 @RestController
 @RequestMapping("/api/clients")
-@RequiredArgsConstructor
 public class ClientController {
 
     private final ClientService clientService;
     private final PlatClient platClient;
     private final ReservationClient reservationClient;
     private final ClientProducer clientProducer;
+
+    public ClientController(ClientService clientService, PlatClient platClient, 
+                            ReservationClient reservationClient, ClientProducer clientProducer) {
+        this.clientService = clientService;
+        this.platClient = platClient;
+        this.reservationClient = reservationClient;
+        this.clientProducer = clientProducer;
+    }
 
     // Endpoint pour tester la communication avec le microservice Reservation
     @GetMapping("/test-reservation/{numTable}")
