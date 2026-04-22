@@ -82,6 +82,11 @@ public class ReservationRestAPI {
     }
 
 
+    @GetMapping("/client/{idClient}")
+    public List<Reservation> getByClient(@PathVariable Long idClient) {
+        return reservationService.getByClient(idClient);
+    }
+
     @GetMapping("/disponible/{numeroTable}")
     public boolean verifierDisponibilite(@PathVariable int numeroTable) {
         return reservationService.verifierDisponibilite(numeroTable);

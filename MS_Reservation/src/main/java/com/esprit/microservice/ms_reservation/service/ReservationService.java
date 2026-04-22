@@ -26,7 +26,8 @@ public class ReservationService {
                 saved.getId(),
                 saved.getNumeroTable(),
                 saved.getCapacite(),
-                saved.getEtat()
+                saved.getEtat(),
+                saved.getIdClient()
         );
 
         reservationProducer.sendReservation(dto);
@@ -47,6 +48,10 @@ public class ReservationService {
     // Supprimer une réservation
     public void deleteReservation(int id) {
         reservationRepository.deleteById(id);
+    }
+
+    public List<Reservation> getByClient(Long idClient) {
+        return reservationRepository.findByIdClient(idClient);
     }
 
     public boolean verifierDisponibilite(int numeroTable) {
